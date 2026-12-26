@@ -2,7 +2,7 @@
 
 Can an AI learn new categories without losing old ones? Follow one cat through five lessons, inspect a 100-example memory, and compare what two replay strategies recover. SleepReplay uses recorded CIFAR-10 predictions from 20 CPU training runs.
 
-[Try the experiment](https://nonion15.github.io/SleepReplay/SleepReplay.html#demo) · [See a missed recovery](https://nonion15.github.io/SleepReplay/replay-failure.html) · [Download the offline exhibit](https://github.com/NONion15/SleepReplay/raw/refs/heads/main/SleepReplay-offline.zip)
+[Live exhibit](https://sleepreplay.vercel.app/) · [Try the experiment](https://sleepreplay.vercel.app/#demo) · [See a missed recovery](https://sleepreplay.vercel.app/failure) · [Download the offline exhibit](https://github.com/NONion15/SleepReplay/raw/refs/heads/main/SleepReplay-offline.zip)
 
 ![SleepReplay opening](intro-1440.png)
 
@@ -16,7 +16,7 @@ Scroll past the opening or choose **Our research**. The four chapters explain re
 
 ## Walkthrough
 
-[Watch the 60-second walkthrough](https://nonion15.github.io/SleepReplay/SleepReplay-demo.mp4)
+[Watch the 60-second walkthrough](https://sleepreplay.vercel.app/SleepReplay-demo.mp4)
 
 Choose **Start experiment** or append `#demo` to the exhibit URL to open the guided view. The dotted cat on the landing page is a decorative illustration. The experiment uses the actual CIFAR-10 photo. Use the SleepReplay wordmark to return home.
 
@@ -64,3 +64,9 @@ The stop condition used 500 updates (32,000 presentations). Each other condition
 CIFAR-10 by Alex Krizhevsky, Vinod Nair and Geoffrey Hinton. MobileNetV3 Small weights from torchvision. Sora is included under its [font license](Sora-OFL.txt). [Triangle](https://github.com/dagmawibabi/triangle) informed the visual direction.
 
 The entrant selected the project, set the CPU constraint, requested the photo experiment and directed the design iterations. OpenAI Codex and research agents assisted with ideation, literature research and experimental design. Codex implemented and ran the experiment, built the interface, verified results, and prepared documentation and presentation materials.
+
+## Hosted version
+
+Open [Results](https://sleepreplay.vercel.app/#findings) and choose a run to compare the same training run across strategies. The mean gives each of the five seeds equal weight. The one-minute walkthrough is available below the opening section.
+
+Run `python3 build_web.py` from the repository root to generate the hosted site in an empty or previously generated `dist/` directory. Copy `vercel.json` into that directory and deploy only its contents with Vercel. The hosted build keeps test photos inline and loads training thumbnails as needed. The portable HTML embeds both sets. Keep the MP4 next to the offline HTML for video playback.

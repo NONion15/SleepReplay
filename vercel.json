@@ -1,0 +1,17 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/SleepReplay.html", "destination": "/", "permanent": false },
+    { "source": "/SleepReplay", "destination": "/", "permanent": false },
+    { "source": "/replay-failure", "destination": "/failure", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] },
+    { "source": "/photos/(.*)", "headers": [
+      { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+    ] }
+  ]
+}

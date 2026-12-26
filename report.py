@@ -77,7 +77,7 @@ fig.savefig('comparison.png',dpi=190)
 
 with ZipFile('SleepReplay-offline.zip', 'w', ZIP_DEFLATED) as package:
     for name in ['SleepReplay.html', 'replay-failure.html', 'README.md', 'METHODS.md',
-                 'DESIGN.md', 'Sora-OFL.txt', 'experiment.py', 'audit.py', 'prepare.py',
+                 'DESIGN.md', 'SleepReplay-demo.mp4', 'Sora-OFL.txt', 'experiment.py', 'audit.py', 'prepare.py',
                  'report.py', 'requirements.txt', 'results.json', 'sora-latin.woff2',
                  'template.html', 'failure-template.html', 'comparison.png',
                  'intro-1440.png', 'intro-390.png', 'compare-1440.png', 'evidence-390.png']:
