@@ -16,6 +16,8 @@ Scroll past the opening or choose **Our research**. The four chapters explain re
 
 ## Walkthrough
 
+[Watch the 60-second walkthrough](https://nonion15.github.io/SleepReplay/SleepReplay-demo.mp4)
+
 Choose **Start experiment** or append `#demo` to the exhibit URL to open the guided view. The dotted cat on the landing page is a decorative illustration. The experiment uses the actual CIFAR-10 photo. Use the SleepReplay wordmark to return home.
 
 
@@ -40,7 +42,7 @@ uv pip install --torch-backend cpu -r requirements.txt
 .venv/bin/python report.py
 ```
 
-See [protocol](SLEEPREPLAY_PLAN.md) for split, controls and fixed order. The seed-0 validation run reproduced every prediction and buffer ID on repetition. The audit checks feature split membership, class eligibility, counts, predictions and updates. [Final logs](results.json) include all evaluation IDs in prediction order. [Report generation](report.py) builds the figure and offline HTML. Video and screenshot are separate captures.
+See [protocol](METHODS.md) for split, controls and fixed order. The seed-0 validation run reproduced every prediction and buffer ID on repetition. The audit checks feature split membership, class eligibility, counts, predictions and updates. [Final logs](results.json) include all evaluation IDs in prediction order. [Report generation](report.py) builds the figure and offline HTML. Video and screenshot are separate captures.
 
 ## Final test results
 
