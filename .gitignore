@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.npz
+*.pth
+*.tar.gz
+*.part
+# Local working notes and draft media
+/DEVPOST_DRAFT.md
+/PHASE_0.md
+/PRODUCT_FLOW.md
+/SLEEPREPLAY*.md
+/NeuroAI Hackathon strategy.md
+/SleepReplay.mp4
+/demo.png
+/pilot.json

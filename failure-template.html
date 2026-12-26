@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where replay fell short · SleepReplay</title>
+<style>
+@font-face{font-family:Sora;src:url(data:font/woff2;base64,EMBED_SORA);font-weight:100 800}
+*{box-sizing:border-box}
+body{margin:0;color:#f8f8ff;background:#05060e;font:400 16px/1.55 Sora,system-ui,sans-serif}
+main,header{width:min(92%,970px);margin:auto}
+header,nav,.steps,section{display:flex;align-items:center;gap:16px}
+header{justify-content:space-between;padding:24px 0;border-bottom:1px solid #282938}
+a{color:#c7c1ff;text-underline-offset:5px}
+header a:first-child{color:white;font-weight:650;text-decoration:none;font-size:20px}
+h1{font-size:clamp(38px,5vw,70px);font-weight:570;letter-spacing:-.06em;line-height:1.08;margin:0 0 16px}
+p{max-width:68ch;color:#c3c5d7;margin:0 0 22px}
+small{color:#b5b5cb;display:block;font-size:14px}
+main{padding:clamp(36px,7vh,76px) 0}
+section{margin:32px 0;gap:36px;border-block:1px solid #303043;padding:24px 0}
+figure{margin:0;text-align:center}
+figure img{width:150px;display:block;border-radius:14px;margin:0 auto 10px}
+figcaption{font-size:14px}
+.steps{flex:1;justify-content:space-between}
+b{font-size:clamp(21px,2.2vw,33px);font-weight:550;letter-spacing:-.04em}
+em{font-style:normal;color:#ffb39c;font-size:14px}
+.ok{color:#8fe6c9}
+nav{flex-wrap:wrap;margin:18px 0 36px;gap:9px}
+button{background:#141522;color:#eee;border:1px solid #343549;font:inherit;font-size:14px;border-radius:24px;padding:12px 16px;cursor:pointer}
+button[aria-pressed=true]{color:#101020;background:#c8c1ff}
+button:hover{border-color:white}
+:focus-visible{outline:3px solid #9feddd;outline-offset:4px}
+aside{background:#111321;padding:23px;border-radius:16px;margin-bottom:26px}
+aside p{font-size:15px;margin:8px 0 0}
+@media(max-width:680px){
+ header{font-size:13px}header a:first-child{font-size:17px}
+ main{padding-top:28px}section{flex-direction:column;gap:18px;margin:18px 0;padding:18px 0}
+ figure img{width:110px}.steps{width:100%;gap:4px}.steps div{flex:1;text-align:center}
+ .steps small,em{font-size:11px}.steps b{display:block}nav{gap:6px;margin:14px 0 22px}
+ button{font-size:12px;padding:11px 10px}p{font-size:15px}aside{padding:16px}
+}
+</style>
+<header><a href="SleepReplay.html">SleepReplay</a><a href="SleepReplay.html#demo">Start experiment →</a></header>
+<main>
+<div aria-live="polite">
+<h1 id="heading"></h1><p id="summary"></p>
+<section aria-label="Recorded answer history">
+<figure><img id="cat" alt="Held-out cat"><figcaption id="label"></figcaption></figure>
+<div class="steps" id="steps"></div>
+</section>
+</div>
+<small>Compare three selected cats from the same run</small>
+<nav aria-label="Examples"></nav>
+<aside><strong>How often did recovery fail?</strong><p id="context"></p></aside>
+<small>Equal-space replay · Seed 11 · Lesson 2 · CIFAR-10</small>
+<p>These photos were kept out of training. We selected them after reviewing the results.</p>
+<a href="SleepReplay.html#findings">See results across all five runs →</a>
+</main>
+<script>
+const record=/*CASE_DATA*/;
+const choices=[
+ ['Missed recovery','It knew this cat once.','The classifier got this cat right at first. After learning vehicles it said car. Replaying old examples changed its answer to dog.'],
+ ['Recovery','This cat came back.','The classifier made the same mistake after learning vehicles. This time, replay brought the correct answer back.'],
+ ['Initial error','It started with a mistake.','The classifier called this cat a dog even before learning vehicles. An error that was there from the start cannot show forgetting.']
+];
+const $=id=>document.getElementById(id);
+function display(i){
+ const [name,title,description]=choices[i],photo=record.photos[i];
+ $('heading').textContent=title;
+ $('summary').textContent=description;
+ $('label').textContent='Photo #'+photo.id+' · Cat';
+ $('cat').src='data:image/png;base64,'+photo.image;
+ $('steps').replaceChildren();
+ photo.answers.forEach((answer,j)=>{
+  const item=document.createElement('div'),correct=answer==='Cat';
+  item.innerHTML='<small>'+['First lesson','After vehicles','After replay'][j]+'</small><b>'+answer+'</b><br><em class="'+(correct?'ok':'')+'">'+(correct?'Correct':'Incorrect')+'</em>';
+  $('steps').append(item);
+ });
+ document.querySelectorAll('nav button').forEach((button,j)=>button.setAttribute('aria-pressed',i===j));
+}
+choices.forEach(([name],i)=>{
+ const button=document.createElement('button');
+ button.textContent=name;button.onclick=()=>display(i);document.querySelector('nav').append(button)
+});
+$('context').textContent='Of the '+record.initial.toLocaleString('en-US')+' cats and dogs it recognized after lesson one, '+record.missed+' were still wrong after the vehicle lesson and replay. That’s '+(100*record.missed/record.initial).toFixed(1)+'% of the ones it originally got right.';
+display(0);
+</script></html>

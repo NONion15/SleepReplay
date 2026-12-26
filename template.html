@@ -1,0 +1,623 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>SleepReplay — A memory experiment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4fd;color:#171939;font:16px/1.45 system-ui,sans-serif;--blue:#493ce2;--green:#006951;--red:#ac361d}
+button,select{cursor:pointer;font:inherit;font-weight:550;border:1px solid #cacbe2;background:white;border-radius:12px;padding:11px 16px;color:inherit}
+button:hover,select:hover{border-color:var(--blue);color:var(--blue)}:focus-visible{outline:3px solid #f28a39;outline-offset:3px}
+header,.row,.actions,nav,.brand,.answer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,nav,.answer{justify-content:space-between}
+header{padding:20px 5%;border-bottom:1px solid #dddff0}
+.brand{letter-spacing:-1.2px;font-size:24px;font-weight:750;gap:8px}
+header button,.link{border:0;background:none;font-size:14px;padding:10px}
+header .outline{border:1px solid #c7c8dd}
+main,nav{width:min(1100px,90%);margin:auto}
+main{display:grid;grid-template-columns:43% 49%;justify-content:space-between;padding:clamp(32px,7vh,85px) 0;min-height:calc(100svh - 190px);align-content:start}
+#plate{position:relative;align-self:start;isolation:isolate}
+figure{margin:auto;max-width:420px;background:#1c1d40;color:white;padding:15px;border-radius:25px;box-shadow:0 24px 44px -22px #25205e66}
+figure .row{padding:0 6px 12px;font:13px monospace;color:#dedffb}
+.photo{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:1}
+.photo img{width:100%;height:100%;object-fit:contain;background:#11132a;display:block;image-rendering:auto}
+.answer{padding:15px 8px 2px;min-height:69px}
+.answer b{font-size:33px;letter-spacing:-1px;display:inline-block;line-height:1.1}
+.answer small{color:#caccea}
+.good,.bad{color:var(--green);background:#d1f9e8;border-radius:50px;padding:5px 11px;font-size:14px;font-weight:600}.bad{color:var(--red);background:#ffe4da}
+small,.muted,footer{color:#535777;font-size:14px}
+#story{align-self:center;min-width:0}
+h1,h2,h3,p{margin:0 0 16px}h1,h2{font:normal clamp(40px,4.6vw,68px)/1.01 Georgia,serif;letter-spacing:-.047em;text-wrap:balance}
+h1.hero{font-size:clamp(64px,6.9vw,102px);line-height:.95;margin:24px 0}
+h2{font-size:38px}h3{font-size:18px;margin-bottom:8px}
+p{color:#424761;font-size:17px;max-width:51ch}.intro{font-size:20px;max-width:37ch;margin-bottom:30px}
+.primary,button[aria-pressed=true]{background:var(--blue);color:white;border-color:transparent}
+.primary{padding:16px 21px;border-radius:14px;display:inline-flex;align-items:center;gap:26px;box-shadow:0 6px 13px -6px #493ce29c}
+.primary:hover,button[aria-pressed=true]:hover{background:#342ab5;color:white}
+.link{color:#4133bc;text-decoration:underline;text-underline-offset:4px}
+.lesson{display:flex;align-items:center;gap:10px;color:#454579;font-size:14px;font-weight:600;margin-bottom:16px}
+.lesson img,.strategy img{width:34px;border:2px solid white;border-radius:8px;box-shadow:0 2px 5px #10103122}
+.lesson img+img,.strategy img+img{margin-left:-17px;transform:rotate(8deg)}
+.track{height:9px;background:#dedeee;border-radius:10px;margin:5px 0 12px;overflow:hidden}.track i{display:block;height:100%;background:var(--blue)}.track:last-child i{background:#128579}
+.bars{font-size:14px;font-variant-numeric:tabular-nums;margin:15px 0 20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.strategy,.compare{padding:16px;border-radius:16px;background:white;text-align:left}
+.strategy strong,.strategy small{display:block;margin-top:6px}
+.compare b{font-size:24px}
+.compare .row{gap:2px}
+.history{padding:18px 0 0;display:flex;justify-content:center;gap:12px;font-size:14px}
+nav{padding:20px 0;border-top:1px solid #cdcee4;font-size:14px}
+nav span{display:flex;align-items:center;gap:8px;color:#676c85}
+nav i{width:10px;height:10px;border-radius:50%;background:#cdcee3}
+nav .active{color:#362ab4;font-weight:700}nav .active i{background:var(--blue);box-shadow:0 0 0 4px #dad8fa}
+footer{text-align:center;padding:0 10px 16px;font-size:12px}
+dialog{border:0;color:inherit;background:#f7f7ff;margin:0 0 0 auto;width:min(610px,100%);height:100dvh;max-width:none;max-height:none;padding:0}
+dialog::backdrop{background:#10112c77}
+#inside{padding:24px}dialog .top{position:sticky;top:0;background:#f7f7ff;padding:12px 20px;border-bottom:1px solid #ddd;z-index:2}
+label,select{display:block;width:100%;font-size:14px}select{margin-top:5px;padding:8px}
+.sheet{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:12px 0}
+.sheet button{padding:0;border-radius:5px;border:0;overflow:hidden}
+.sheet img{width:100%;display:block}.sheet button:is(:hover,[aria-pressed=true]){outline:3px solid var(--blue);z-index:1}
+.gallery{grid-template-columns:repeat(8,1fr)}
+.resultpic{width:95px;border-radius:10px}
+#story.wide{grid-column:1/-1;width:min(880px,100%);margin:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:18px 0;font-variant-numeric:tabular-nums}td,th{padding:10px 5px;border-bottom:1px solid #d0d3e3;text-align:right}td:first-child,th:first-child{text-align:left}
+details{margin:15px 0}summary{cursor:pointer;font-weight:600}details p{margin-top:9px;font-size:15px}
+#keys{text-align:center;padding:8px;background:#202147;color:white;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+header{padding:10px 4%;gap:4px}.brand{font-size:19px}.brand svg{width:29px}header button{font-size:12px;padding:8px 5px}header .actions{gap:3px}
+main{display:block;padding:22px 0;min-height:0}figure{max-width:260px;padding:10px;border-radius:17px}.photo{aspect-ratio:1}.answer{min-height:40px;padding:8px 3px 0}.answer b{font-size:23px}figure .row{font-size:10px;padding-bottom:6px;gap:2px}.answer small{font-size:11px}.good,.bad{font-size:12px}
+#plate{margin:0 auto 22px;max-width:290px}
+h1,h1.hero{font-size:clamp(36px,10vw,50px);margin:10px 0 14px}.intro,p{font-size:16px;margin-bottom:15px}.lesson{margin-bottom:8px}.primary{padding:13px 17px}.actions{gap:6px}
+nav{gap:6px;padding:14px 0}nav span{font-size:11px;gap:4px}nav i{width:6px;height:6px}
+.two{gap:7px}.strategy,.compare{padding:10px}.compare .row{display:block}.compare .row b{display:block;font-size:17px}
+table{font-size:13px}#inside{padding:14px}.gallery{grid-template-columns:repeat(6,1fr)}.sheet:not(.gallery){grid-template-columns:repeat(5,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#story:focus{outline:none}
+.compare img{width:60px;border-radius:8px}
+#preview{display:grid;grid-template-columns:repeat(20,1fr);width:min(100%,380px);gap:1px;border:0;padding:0;background:none;margin-top:12px}
+#preview img{display:block;width:100%}
+#preview:hover{outline:2px solid var(--blue)}
+@media(max-width:760px){
+nav span:not(.active){font-size:0;gap:0}
+nav span{font-size:14px}nav i{width:9px;height:9px}
+nav{justify-content:flex-start;gap:10px}nav button{margin-left:auto}
+#plate{margin-bottom:14px}
+.history:empty{display:none}
+.history{padding-top:9px}
+#story .primary{min-height:48px}
+}
+@media(max-width:365px){.brand{font-size:16px;gap:3px}.brand svg{width:22px}header{padding:8px 2%}header button{font-size:11px}}
+#research{background:#0e0f1c;color:#fff;margin-top:12px;--lav:#b8afff;--mint:#7de2c6}
+.read{color:#4336bb;font-weight:600;font-size:14px;margin-left:16px;text-underline-offset:5px}
+#research :is(h2,h3){font-family:system-ui,sans-serif;letter-spacing:-.055em;line-height:1.09;font-weight:570}
+#research h2{font-size:clamp(44px,6vw,86px);max-width:19ch;margin:22px 0 32px}
+#research h3{font-size:clamp(31px,3.2vw,52px);margin:16px 0 22px}
+#research p{color:#c6c7dc;font-size:clamp(17px,1.45vw,21px);line-height:1.58;text-wrap:pretty}
+#research strong{color:white}#research a{color:var(--lav);text-underline-offset:4px}
+#research small{color:#b4b6cf}
+.wrap{width:min(1100px,89%);margin:auto}
+#research .lead{padding:clamp(65px,9vw,138px) 0 64px}
+.lead p{max-width:62ch}
+.rail{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px 0;background:#0e0f1cf7;z-index:3;border-block:1px solid #35364a}
+.rail a{font-size:15px;text-decoration:none;font-weight:550;padding:5px}
+.rail a[aria-current]{color:white!important;text-decoration:underline;text-decoration-color:var(--mint);text-underline-offset:10px!important}
+#findings{scroll-margin-top:75px}.chapter{display:grid;grid-template-columns:44% 48%;justify-content:space-between;align-items:center;padding:clamp(70px,9vw,138px) 0;border-bottom:1px solid #35364a;scroll-margin-top:50px}
+.chapter:nth-child(even) .art{order:-1}
+.art{text-align:center;min-width:0}
+.art svg{width:100%;display:block;margin:0 0 20px}
+.chapter .num{color:var(--lav);font-size:15px}
+#curriculum{display:grid;gap:10px}
+#curriculum div{display:flex;gap:20px;background:#1d1e34;border-radius:15px;align-items:center;padding:10px 5%;font-size:clamp(15px,1.4vw,21px)}
+#curriculum img{width:52px;border-radius:9px;transform:rotate(-6deg)}#curriculum img+img{margin-left:-32px;transform:rotate(7deg)}
+#curriculum small{margin-left:auto}
+#poolView{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:20px auto;max-width:390px}
+#poolView img{width:100%;border-radius:4px}
+#research button{color:white;background:#25263b;border-color:#4a4c67}
+#research button[aria-pressed=true]{color:#14152b;background:#c1baff}
+#research button:hover{border-color:white}
+.art .actions{justify-content:center;gap:6px}.art button{font-size:14px}
+#findings{padding:100px 0}
+#findings .two{gap:7%;margin:42px 0}
+#findings h3{font-size:26px}
+#findings .track{height:13px;background:#31334d;margin:9px 0 22px}
+#findings .track i{background:var(--lav)}
+#findings .track:last-child i{background:var(--mint)}
+#findings details{border-top:1px solid #41415a;padding-top:20px}
+#findings details p{font-size:16px;margin:15px 0}
+#research .closing{background:#dedbff;color:#191932;padding:70px 0}
+#research .closing button{background:#493ce2;border:none}
+#research .closing h2{margin-top:0}
+@media(max-width:760px){
+.read{display:block;margin:16px 0 0;width:fit-content}
+.chapter,#findings .two{display:block}
+.chapter .art{margin-top:32px}
+.rail a{font-size:12px;padding:5px 0}
+#curriculum div{gap:14px;padding:8px 12px}
+#curriculum img{width:39px}
+#curriculum img+img{margin-left:-20px}
+#findings{padding:60px 0}
+#findings h3{margin-top:32px}
+}
+@media(prefers-reduced-motion:no-preference){html:has(#research:target),html:has(.chapter:target),html:has(#findings:target){scroll-behavior:smooth}}
+@font-face{font-family:Sora;src:url(data:font/woff2;base64,EMBED_SORA) format("woff2");font-weight:100 800;font-display:swap}
+body{background:#050509;color:#fff;font-family:Sora,system-ui,sans-serif;font-weight:360;--blue:#a199ff;--ink:#06060e}
+header{border:none;padding:22px 5%;position:relative;z-index:2}
+.brand{font-weight:620}.brand svg{stroke:#d4cfff}
+button,select,#keys{background:#181821;color:white;border-color:#393945}
+header button,.link{background:none}header .outline{background:white;color:#090911;border:none;border-radius:40px;padding:11px 19px}
+.main,main,nav{width:min(1340px,90%)}
+main{grid-template-columns:50% 46%;position:relative;min-height:max(600px,calc(100svh - 186px));align-content:center;padding:32px 0}
+main:has(.wide){grid-template-columns:100%}
+#story:not(.wide){grid-area:1/1;position:relative;z-index:1}
+#plate{grid-area:1/2;align-self:center;min-height:clamp(470px,40vw,600px);display:grid;place-items:center}
+.stage{overflow:clip;position:relative;isolation:isolate;min-height:100svh}
+#wave{position:absolute;z-index:-1;inset:0;width:100%;height:100%;pointer-events:none}
+.stage:not(:has(.hero)) #wave{display:none}
+figure{width:72%;max-width:380px;background:#101017;padding:11px;border:1px solid #535260;border-radius:22px;box-shadow:0 15px 65px #000a}
+figure .row{padding:4px 5px 13px;color:#dedde8}
+.answer{padding:13px 5px 5px;gap:6px}.answer b{font-weight:540}
+.history{position:absolute;top:calc(50% + min(15vw,190px) + 55px);background:#050509da;padding:5px 12px;border-radius:12px}
+.history:empty{display:none}
+h1,h2,#research :is(h2,h3){font-family:Sora,system-ui,sans-serif;font-weight:570;letter-spacing:-.06em;line-height:1.03}
+h1.hero{font-size:clamp(62px,6.7vw,104px);line-height:1.02;letter-spacing:-.065em}
+p,.intro{color:#c4c3d0;font-weight:360}
+.lesson,small,.muted,footer,nav span{color:#acaaba}
+.primary,button[aria-pressed=true]{background:#fff;color:#0c0b14;border-radius:32px;box-shadow:none}
+.primary:hover,header .outline:hover,button[aria-pressed=true]:hover{background:#d4cfff;color:#090911}
+.read,.link,a{color:#c3baff}
+nav{border-color:#2d2c39;position:relative}
+nav .active{color:#edeaff}nav i{background:#494856}nav .active i{box-shadow:0 0 0 4px #383457}
+.compare,.strategy,dialog,dialog .top{background:#171722;color:#fff}
+.track{background:#343344}.track:last-child i{background:#7de2c6}
+td,th,dialog .top{border-color:#353542}
+#research{margin:0}#research .closing h2{color:#11111b}
+#research .closing button{background:#24203f}
+#research .closing .primary{background:#493ce2}
+@media(min-width:761px){
+main:has(.hero) #story{align-self:end;padding-bottom:5%}
+}
+@media(max-width:1020px){
+figure{width:84%}.answer small{font-size:12px}.answer b{font-size:25px}
+.history{top:calc(50% + 18vw + 62px)}
+}
+@media(max-width:760px){
+header{padding:13px 4%}header .outline{padding:9px 11px}
+main{min-height:0;display:block;padding:12px 0 24px}
+#plate{min-height:310px;max-width:340px;margin:0 auto 18px}
+figure{width:68%;max-width:235px;padding:8px;border-radius:15px}
+figure .row{font-size:10px;padding:0 2px 6px}
+.answer{padding:7px 1px 0;min-height:32px}.answer b{font-size:20px}.answer small{font-size:10px}
+.history{top:calc(50% + min(29vw,116px) + 34px);font-size:12px}
+h1.hero{font-size:clamp(46px,11.6vw,68px)}
+.intro{font-size:16px;margin:18px 0}
+.read{display:inline-block;margin:10px 0 0 12px;font-size:13px}
+#story .primary{font-size:14px;gap:12px;padding:14px}
+}
+@media(max-width:385px){.read{display:block;margin:12px 0 0}.brand{font-size:16px}header .outline{padding:8px 6px}}
+@media(max-width:760px){header{gap:0;padding:12px 3%}.brand{font-size:17px;gap:5px}.brand svg{width:25px}header button{font-size:11px;padding:10px 4px}header .outline{padding:8px}.read{margin-left:5px}.actions{gap:4px}}
+@media(max-width:360px){.brand svg{display:none}header .outline{padding:7px 4px}header button{font-size:10px}}
+.stage{display:flex;flex-direction:column}
+.stage>main{flex:1;min-height:0}
+body:not(.demo) :is(#progress,#keys,.stage>footer,#plate,header .actions){display:none}
+body:not(.demo) .stage>main{grid-template-columns:50% 50%;padding:2vh 0 4vh}
+body:not(.demo) .stage #story{align-self:center;padding:0}
+body:not(.demo) .stage{background:radial-gradient(ellipse 45% 65% at 74% 51%,#11102b 0%,#050614 60%,#020309 100%)}
+body:not(.demo) .opening em{color:#bdb3ff}
+body:not(.demo) .pitch{color:#d3d6e4}
+body:not(.demo) .start{background:#fafaff}
+body:not(.demo) .start:hover{background:#cdc7ff}
+@media(max-width:760px){body:not(.demo) .stage{background:radial-gradient(ellipse 75% 40% at 50% 30%,#11102b,#020309)}}
+.demo :is(#portrait,.homeLinks,#research,#wave){display:none}
+#portrait{grid-area:1/2;width:110%;max-height:78vh;object-fit:contain;align-self:center;margin-left:-4%;touch-action:pan-y;cursor:crosshair}
+.homeLinks{display:flex;align-items:center;gap:32px}
+.homeLinks a{text-decoration:none;color:#cfcedd;font-size:14px}
+.homeLinks a:hover{color:white;text-decoration:underline}
+#story .opening{font-size:clamp(58px,6.3vw,104px);line-height:1.01;font-weight:550;letter-spacing:-.064em;margin:0 0 26px}
+.opening em{font-style:normal;color:#b2a8ff}
+#story .pitch{font-size:clamp(17px,1.4vw,21px);max-width:39ch;line-height:1.58;margin-bottom:32px}
+.start{display:inline-flex;gap:26px;align-items:center;font-weight:550;text-decoration:none;color:#101017;background:#f8f8fc;padding:17px 24px;border-radius:40px}
+.start:hover{background:#c9c3ff}
+.start+.read{font-size:15px;text-decoration:none;margin:0 0 0 23px;color:#dedce9}
+.start+.read:hover{text-decoration:underline}
+.brand{color:white;text-decoration:none}
+.demo .stage>main{align-content:center}
+.demo header .brand:after{content:' /  Home';font-size:13px;color:#aaaac1;letter-spacing:0;font-weight:400}
+@media(max-width:760px){
+body:not(.demo) .stage>main{display:flex;flex-direction:column;justify-content:center;padding:0 0 32px}
+.homeLinks{gap:14px}.homeLinks a{font-size:12px}
+#portrait{width:100%;height:clamp(225px,39svh,405px);margin:0}
+body:not(.demo) .stage #story{width:100%}
+#story .opening{font-size:clamp(40px,10.4vw,68px);margin-bottom:17px}
+#story .pitch{font-size:16px;line-height:1.5;margin-bottom:23px}
+.start{padding:14px 17px;font-size:14px;gap:12px}
+.start+.read{font-size:13px;margin-left:14px;display:inline-block}
+.demo header .brand:after{display:none}
+}
+@media(min-width:761px){
+#portrait{height:clamp(410px,calc(100svh - 174px),780px);max-height:none}
+}
+@media(max-width:760px){
+}
+@media(max-width:365px){
+.start+.read{margin-left:9px;font-size:12px}
+.start{font-size:13px;padding:13px;gap:6px}
+}
+</style>
+<div class="stage"><canvas id="wave" aria-hidden="true"></canvas><header id="top"><a href="#top" class="brand"><svg width="39" height="39" viewBox="0 0 40 40" fill="none" stroke="#493ce2" stroke-width="3" aria-hidden="true"><ellipse cx="20" cy="20" rx="8" ry="17" transform="rotate(45 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="17" transform="rotate(-45 20 20)"/><circle cx="20" cy="20" r="16"/></svg>SleepReplay</a><div class="homeLinks"><a href="#research">Research</a><a href="#findings">Results</a></div>
+<div class="actions"><button onclick="reset()">Restart</button><button id="present" onclick="present()">Present</button><button class="outline" onclick="explore()">Explore data ↗</button></div></header>
+<div hidden id="keys">← Back · → Next · 1 Vehicles · 2 Mixed · E Explore · R Restart · P Exit presenter</div>
+<main><canvas id="portrait" tabindex="0" role="button" aria-label="Interactive cat illustration. Brush to scatter grains or press Enter to blink."></canvas><div id="plate"><figure><div class="row"><span>Test #8 · Seed 11</span><span>Label · Cat</span></div><div class="photo" id="photo"></div><div class="answer" id="answer" aria-live="polite"></div></figure><div class="history" id="history"></div></div>
+<section id="story" aria-label="Experiment step" tabindex="-1"></section></main>
+<nav id="progress" aria-label="Story progress"></nav>
+<footer>Recorded experiment · Selected example · CIFAR-10 <button class="link" onclick="methods()">How we measured it</button></footer></div><article id="research" aria-label="The research behind SleepReplay">
+<div class="wrap">
+<div class="lead"><small>SleepReplay &nbsp; / &nbsp; The research behind the demo</small>
+<h2>How much of yesterday does an AI need to keep?</h2>
+<p>SleepReplay is an experiment in teaching a classifier new skills while preserving older ones. We gave it five lessons and enough space to revisit just 100 of the 8,000 training photos. Then we asked which ones it should keep.</p></div>
+<div class="rail" aria-label="Research chapters"><a href="#idea">The idea</a><a href="#lessons">Five lessons</a><a href="#memoryLab">100 slots</a><a href="#findings">Results</a><a href="#demo">Demo ↗</a></div>
+<section class="chapter" id="idea"><div><span class="num">01 &nbsp; / &nbsp; The idea</span><h3>Why look at sleep?</h3>
+<p>Patterns of brain activity associated with an experience can appear again during sleep or quiet rest. Scientists call this <a href="https://pubmed.ncbi.nlm.nih.gov/34371078/">replay</a>.</p>
+<p>That gave us a question. When new training disrupts an older skill, could revisiting a few earlier examples between lessons help?</p>
+<p>We modeled that one idea with supervised practice. The classifier has no biological sleep cycle.</p></div>
+<div class="art"><div id="replayDiagram"></div><small>Illustration of rehearsal between lessons</small></div></section>
+<section class="chapter" id="lessons"><div><span class="num">02 &nbsp; / &nbsp; The experiment</span><h3>We taught it two categories at a time.</h3>
+<p>First, cats and dogs. Next, cars and trucks. After each lesson the classifier had to choose from <strong>every category it had seen</strong>. It got no hint about which lesson a photo belonged to.</p>
+<p>We kept the image encoder fixed. Only the classifier learned. That let us track how its answers changed as new lessons arrived.</p>
+<small>Training examples from CIFAR-10 · 800 per category</small></div><div class="art" id="curriculum"></div></section>
+<section class="chapter" id="memoryLab"><div><span class="num">03 &nbsp; / &nbsp; The constraint</span><h3>Which 100 would you keep?</h3>
+<p>With random storage, every training photo has the same chance of staying. That can leave some categories with fewer examples. Equal space reserves ten slots per category by the final lesson.</p>
+<p>Switch between the two stores. Each gave the classifier the same 40 extra updates per lesson. A third run spent those updates only on the latest pair.</p>
+<small>Each slot holds the features and label of one training photo.</small></div>
+<div class="art"><div class="actions"><button onclick="showPool(2)">Random storage</button><button onclick="showPool(3)">Equal space</button></div><div id="poolView" aria-hidden="true"></div><small id="poolCaption" aria-live="polite"></small></div></section>
+<section id="findings"><small>04 &nbsp; / &nbsp; Final test · 10,000 photos · Five seeds</small>
+<h2>What came back, and what it cost.</h2>
+<p>Extra practice on frogs and ships left the classifier scoring zero on the eight earlier categories. With equal-space replay it recognized <strong>61.48%</strong> of those earlier photos.</p>
+<div class="two" id="pairChart"></div>
+<p>Across five lessons, equal-space replay scored <strong>65.80%</strong> on the newest pair, against <strong>97.76%</strong> with extra practice and no replay. That’s a drop of 31.96 percentage points.</p>
+<p>Did equal space beat random storage? On the earlier categories it led in <strong>three of five runs</strong>. The bigger difference came from having access to older examples at all.</p>
+<details><summary>What did we actually measure?</summary><p>We compared four training histories using the same five seeds and one category order. A frozen MobileNetV3 Small supplied image features. We developed the classifier using a separate 2,000-photo validation set and evaluated the final settings on the official CIFAR-10 test set.</p><p>A wrong prediction can reflect a bias toward the newest labels. Accuracy alone cannot tell us whether the older information was erased. These results concern this classifier and this lesson order.</p><a href="README.md">Read the experiment report</a></details>
+<details><summary>What research inspired this?</summary><p><a href="https://pubmed.ncbi.nlm.nih.gov/34371078/">Replay in minds and machines</a> connects neuroscience and machine learning. <a href="https://www.nature.com/articles/s41467-022-34938-7">Tadros and colleagues</a> investigated unsupervised sleep-like replay. Our approach uses labeled examples, closer to <a href="https://arxiv.org/abs/1902.10486">rehearsal with small memories</a>.</p></details>
+</section></div>
+<div class="closing"><div class="wrap"><h2>Try another cat.</h2><button class="primary" onclick="counter()">See where replay failed &nbsp; →</button> <a class="start" href="#demo" style="color:#17172a">Start the demo →</a></div></div>
+</article>
+
+<dialog id="drawer" aria-label="Experiment details"><div class="row top"><strong id="drawerTitle"></strong><button onclick="$('drawer').close()">Close ×</button></div><div id="inside"></div></dialog>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), names=['Cat','Dog','Car','Truck','Bird','Airplane','Deer','Horse','Frog','Ship'],
+arms=['sequential','current','reservoir','balanced'],titles=['Stop after lesson','Extra practice','Random replay','Equal-space replay'],seeds=[11,22,33,44,55],
+mean=a=>a.reduce((x,y)=>x+y,0)/a.length,pct=x=>(x*100).toFixed(2)+'%',
+run=(a,s=11)=>data.runs.find(r=>r.seed===s&&r.arm===arms[a]).events,
+id=data.probes.indexOf(50008),img=i=>'<img src="data:image/png;base64,'+data.photos[i][1]+'" alt="'+names[data.photos[i][0]]+'">',
+pool=run(3)[1].buffer,sample=c=>img(pool.find(i=>data.photos[i][0]===c)),
+reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let step=0,arm=3,guess='',show=false,lastScores=null,ex;
+function move(el,frames,duration=400){if(!reduce.matches)el.animate(frames,{duration,easing:'ease-out'})}
+function button(txt,fn,cls='link'){return '<button class="'+cls+'" onclick="'+fn+'">'+txt+'</button>'}
+const next=txt=>button(txt+' <span aria-hidden="true">→</span>','advance()','primary');
+function pair(r){return [mean(r.scores.slice(0,-2)),mean(r.scores.slice(-2))]}
+function bars(r,labels=['Cats & dogs','Cars & trucks']){
+ return '<div class="bars">'+pair(r).map((v,i)=>isNaN(v)?'<p>No earlier categories yet</p>':'<div class="row"><span>'+labels[i]+'</span><b>'+pct(v)+'</b></div><div class="track"><i style="width:'+pct(v)+'"></i></div>').join('')+'</div>'
+}
+function animateScores(r){
+ const end=pair(r),from=lastScores;lastScores=end;
+ if(!from||reduce.matches)return;
+ const start=performance.now();
+ $('story').querySelectorAll('.track i').forEach((el,i)=>{
+ const number=el.parentElement.previousElementSibling.lastElementChild;
+ function frame(t){const k=Math.max(0,Math.min((t-start)/450,1)),v=from[i]+(end[i]-from[i])*k;
+ el.style.width=number.textContent=pct(v);if(k<1)requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)})
+}
+function go(n){
+ const crossing=(n>=5)!==(step>=5);
+ step=n;
+ if(crossing&&document.startViewTransition&&!reduce.matches)document.startViewTransition(()=>draw(true));
+ else draw(true)
+}
+function choose(a){arm=a;go(4)}
+function reset(){step=0;arm=3;guess='';show=false;draw(true)}
+function advance(){if(step===1)guess='';if(step===3)choose(1);else if(step===6){show=true;draw(true)}else go(step+1)}
+function present(){$('keys').hidden=!$('keys').hidden;$('present').textContent=$('keys').hidden?'Present':'Exit';$('present').blur()}
+function draw(focus=false){
+ if(!document.body.classList.contains('demo')){
+  $('story').innerHTML='<h1 class="hero opening">Can AI learn<br>without<br><em>forgetting?</em></h1><p class="pitch">This AI knows cats and dogs. Teach it cars and trucks, then see what a little rehearsal brings back.</p><a class="start" href="#demo">Start experiment <span aria-hidden="true">→</span></a><a class="read" href="#research">Our research ↓</a>';
+  return
+ }
+ const events=run(arm),ev=events[1],initial=events[0].after,r=step===0?initial:step>=4?ev.after:ev.before;
+ const predicted=step===1?'?':names[r.predictions[id]],old=$('answer').querySelector('b')?.textContent;
+ $('plate').hidden=step>=5;
+ $('answer').innerHTML='<small>Model answer</small><b>'+predicted+'</b>'+(step===1?'':predicted==='Cat'?'<span class="good">✓ Correct</span>':'<span class="bad">× Incorrect</span>');
+ if(old&&old!==predicted)move($('answer').querySelector('b'),[{transform:'rotateX(90deg)'},{transform:'rotateX(0)'}]);
+ $('history').textContent=step?[names[initial.predictions[id]],step===1?'?':names[ev.before.predictions[id]],...(step===4?[predicted]:[])].join('   →   '):'';
+ const lesson='<div class="lesson">'+sample(0)+sample(1)+(step?'<span>→</span>'+sample(2)+sample(3):'')+'Lesson '+(step?'2 · Cars and trucks':'1 · Cats and dogs')+'</div>';
+ let html='';
+ switch(step){
+ case 0:html=lesson+'<h1 class="hero">Will it<br>remember?</h1><p class="intro">This classifier just learned cats and dogs. What happens to this cat when it learns something new?</p>'+next('Teach it cars and trucks');break;
+ case 1:html=lesson+'<h1>Same photo. What will it say?</h1><p>Guess the classifier’s answer.</p><div class="two">'+names.slice(0,4).map((x,i)=>button(x,'guess=names['+i+'];go(2)','')).join('')+'</div>'+button('Show me','go(2)');break;
+ case 2:html=lesson+'<h1>It called the cat a car.</h1><p>'+(guess?'You guessed '+guess+'. ':'')+'It missed every one of the 2,000 cats and dogs in this test.</p>'+bars(r)+next('Give it 40 more updates');break;
+ case 3:html='<h1>What should it practice?</h1><p>Compare two recorded runs with the same practice budget. Their earlier training differed.</p><div class="two">'+button(sample(2)+sample(3)+'<strong>Only vehicles</strong><small>Keep practicing cars and trucks.</small>','choose(1)','strategy')+button([0,2,1,3].map(sample).join('')+'<strong>Mix old and new</strong><small>Replay from 100 slots, 25 per category.</small>','choose(3)','strategy')+'</div>'+button('Inspect the 100 stored examples','inspect()');break;
+ case 4:html='<h1>'+(arm===3?'The cat is back.':'Now it sees a truck.')+'</h1><p>After 40 updates with '+(arm===3?'equal-space replay.':'vehicles only.')+'</p>'+bars(r)+'<div class="actions">'+next('Compare both')+button(arm===3?'Try vehicles only':'Try mixed practice','choose('+(arm===3?1:3)+')')+'</div>'+(arm===3?'<button id="preview" aria-label="Inspect all 100 stored training photos" onclick="inspect()">'+mixed(pool).map(img).join('')+'</button>'+button('Inspect 100 stored photos','inspect()'):'');break;
+ case 5:html='<small>Lesson 2 · Seed 11 · Test photo #8</small><h1>What did remembering cost?</h1><div class="two">'+[1,3].map(a=>{
+ const v=run(a)[1].after;return '<div class="compare"><h3>'+(a===1?'Only vehicles':'Mixed practice')+'</h3><div class="row">'+img(50008)+'<b>'+names[v.predictions[id]]+'</b></div>'+bars(v)+'</div>'}).join('')+'</div><p>Mixed practice recovered animal accuracy, but vehicle accuracy was <strong>4.90 percentage points lower</strong> than with vehicles alone.</p><p>Patterns of brain activity can recur during sleep and rest. We borrowed that idea by revisiting stored examples between lessons.</p>'+next('Check all five runs')+button('Try a counterexample','counter()');break;
+ case 6:html=evidence();break;
+ }
+ const story=$('story');story.className=step>=5?'wide':'';story.innerHTML=html;
+ story.setAttribute('aria-label',story.querySelector('h1').textContent);
+ if($('preview'))fan($('preview').children,20);
+ if(step===1)story.querySelectorAll('.lesson img:nth-last-of-type(-n+2)').forEach((el,i)=>move(el,[{transform:'translate(95px,50px) rotate(20deg)',opacity:0},{opacity:1}],420+i*100));
+ if(step===2||step===4)animateScores(r);else if(step===3)lastScores=pair(ev.before);else lastScores=null;
+ if(step>=5&&!document.startViewTransition)move(story,[{opacity:.2,transform:'translateY(15px)'},{opacity:1,transform:'none'}]);
+ $('progress').innerHTML=['Learn','Guess','Forget','Practice','Result','Compare','Evidence'].map((s,i)=>'<span class="'+(step===i?'active':'')+'"><i></i>'+s+'</span>').join('')+(step?button('← Back','back()'):'');
+ if(focus){story.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
+}
+function back(){if(step<=4)arm=3;if(step===6&&show){show=false;draw(true)}else if(step)go(step-1)}
+function evidence(){
+ const delta=seeds.map((s,i)=>(data.groups.balanced[i][0]-data.groups.reservoir[i][0])*100);
+ return '<small>All five lessons · 10,000 test photos · Mean of five seeds</small><h1>Which 100 should it keep?</h1><p>The earlier eight are cats, dogs, cars, trucks, birds, airplanes, deer and horses. The latest pair is frogs and ships.</p><table><thead><tr><th>Practice</th><th>Earlier eight</th><th>Latest pair</th></tr></thead><tbody>'+arms.slice(0,show?4:2).map((a,i)=>'<tr><td>'+titles[i]+'</td>'+[0,1].map(j=>'<td>'+pct(mean(data.groups[a].map(g=>g[j])))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(show?'<p>Across five lessons, equal-space replay scored <strong>65.80%</strong> on the newest pair, against <strong>97.76%</strong> with extra practice and no replay.</p><p>Equal space beat random storage on earlier categories in three of five runs.</p><details><summary>Paired differences in percentage points</summary>Equal space minus random replay<table>'+delta.map((v,i)=>'<tr><td>Seed '+seeds[i]+'</td><td>'+v.toFixed(4)+'</td></tr>').join('')+'</table></details>'+button('Try a counterexample','counter()','primary')+button('Inspect memory','inspect()'):'<p>Would you give each category equal space or choose photos at random?</p>'+next('Reveal both replay strategies'))
+}
+function openDrawer(title,html){
+ $('drawer').querySelector('.top button').textContent=document.body.classList.contains('demo')?'Resume story ×':'Close ×';
+ $('drawerTitle').textContent=title;$('inside').innerHTML=html;
+ if(!$('drawer').open)$('drawer').showModal();
+ $('drawer').scrollTop=0
+}
+function methods(){openDrawer('Methods','<h2>What changed?</h2><p>We trained a linear classifier on fixed image features from a pretrained MobileNetV3 Small encoder. Every lesson added two categories. It chose among all classes seen so far.</p><p>We used 8,000 CIFAR-10 training photos, 2,000 validation photos and 10,000 separate test photos. Each lesson had 100 training updates. Extra practice used 40 batches of 64 examples each.</p><p>Random storage gives each training example an equal chance. Equal space divides 100 slots as evenly as possible between categories. Both sample uniformly from their own stored features.</p><p>Reactivation during rest inspired supervised rehearsal. This measures a classifier on one lesson order. It cannot show how human sleep works or whether older knowledge was erased.</p><p>Photos by Krizhevsky, Nair and Hinton. Guided examples were chosen after reviewing results.</p><a href="README.md">Experiment report</a> · <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/34371078/">Replay review</a>')}
+function inspect(){ex={a:3,s:11,l:step===6?4:1,p:id,after:true};explore(true);$('memory').scrollIntoView()}
+function counter(){location.assign('replay-failure.html')}
+function explore(keep=false){
+ if(!keep)ex={a:arm,s:11,l:step===6?4:step?1:0,p:id,after:step===0||step>=4};
+ const {a,s,l,p,after}=ex,events=run(a,s),e=events[l],r=after?e.after:e.before;
+ const select=(key,title,values)=>'<label>'+title+'<select id="'+key+'" onchange="update(this)">'+values.map((v,i)=>'<option value="'+(key==='s'?v:i)+'" '+(ex[key]===(key==='s'?v:i)?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+ const cat=names[data.photos[data.probes[p]][0]],pred=names[r.predictions[p]];
+ openDrawer('Explore recorded data','<div class="two">'+select('l','Lesson',seeds.map((_,i)=>(i+1)+' · '+names.slice(2*i,2*i+2).join(' + ')))+select('s','Seed',seeds)+select('a','Strategy',titles)+(a?'<label>Stage<select id="after" onchange="update(this)"><option value="0">Before practice</option><option value="1" '+(after?'selected':'')+'>After practice</option></select></label>':'')+'</div><div class="row" aria-live="polite"><div style="width:90px">'+img(data.probes[p])+'</div><div>Test #'+(data.probes[p]-50000)+' · '+cat+'<h2>'+pred+'</h2></div><span class="'+(pred===cat?'good':'bad')+'">'+(pred===cat?'Correct':'Incorrect')+'</span></div><p class="muted">End-of-lesson answers through lesson '+(l+1)+(after?'':' (last answer before practice)')+' · '+events.slice(0,l+1).map((v,i)=>names[(i===l?r:v.after).predictions[p]]).join(' → ')+'</p>'+(p===0&&a===3&&l===1&&s===11?'<p>Selected counterexample. The classifier already called this cat a dog in lesson one. An initial mistake cannot show forgetting.</p>':'')+bars(r,['Earlier categories',names.slice(l*2,l*2+2).join(' & ')])+'<small>First 24 test cats and dogs in dataset order</small><div class="sheet gallery">'+data.probes.map((v,i)=>'<button id="probe'+i+'" aria-label="Test photo '+(v-50000)+'" aria-pressed="'+(p===i)+'" onclick="pick('+i+')">'+img(v)+'</button>').join('')+'</div><section id="memory"><h2>Memory · '+e.buffer.length+' slots used</h2>'+(a<2?'<p>This strategy stores no earlier examples.</p>':'<p class="muted">Training photos available for rehearsal, arranged by class mix. Display order is illustrative.</p><label>Filter by class<select id="filter" onchange="sheet()"><option value="-1">All classes</option>'+names.slice(0,l*2+2).map((v,i)=>'<option value="'+i+'">'+v+' ('+e.buffer.filter(k=>data.photos[k][0]===i).length+')</option>').join('')+'</select></label><div id="source" aria-live="polite">Select a photo to see its training ID.</div><div class="sheet" id="tiles"></div>')+'</section>');
+ if(a>1)sheet()
+}
+function pick(i){ex.p=i;explore(true);$('probe'+i).focus()}
+function update(el){ex[el.id]=el.id==='after'?!!+el.value:+el.value;explore(true);$(el.id).focus()}
+function mixed(ids){
+ const groups=names.map(()=>[]);
+ for(const i of ids)groups[data.photos[i][0]].push(i);
+ return Array.from({length:Math.max(...groups.map(g=>g.length))},(_,i)=>groups.flatMap(g=>g.slice(i,i+1))).flat()
+}
+function fan(elements,columns){
+ Array.from(elements).forEach((el,i)=>move(el,[{transform:'translate('+((columns-1)/2-i%columns)*12+'px,'+(-Math.floor(i/columns)*13)+'px) rotate('+(i%2?14:-14)+'deg)',opacity:0},{transform:'none',opacity:1}],300+i*2))
+}
+function sheet(){
+ const v=+$('filter').value,buffer=run(ex.a,ex.s)[ex.l].buffer;
+ const ids=v>=0?buffer.filter(i=>data.photos[i][0]===v):mixed(buffer);
+ $('source').textContent=ids.length+' training photos · Select one for its ID';
+ $('tiles').innerHTML=ids.map(i=>'<button onclick="sourceInfo('+i+')" aria-label="Training '+names[data.photos[i][0]]+' '+i+'">'+img(i)+'</button>').join('');
+ fan($('tiles').children,innerWidth<=760?5:10)
+}
+function sourceInfo(i){$('source').textContent='Training #'+i+' · '+names[data.photos[i][0]]}
+document.addEventListener('keydown',e=>{
+ if($('drawer').open||$('keys').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+ const k=e.key.toLowerCase();
+ if(k==='arrowright'){e.preventDefault();if(step!==6||!show)advance()}
+ if(k==='arrowleft'){e.preventDefault();back()}
+ if(k==='e')explore();if(k==='r')reset();if(k==='p'||k==='escape')present();
+ if([3,4].includes(step)&&['1','2'].includes(k))choose(k==='1'?1:3)
+});
+$('photo').innerHTML=img(50008);draw()
+function showPool(a){
+ const ids=run(a)[4].buffer;
+ const label=i=>data.photos[i][0];
+ $('poolView').innerHTML=[...ids].sort((i,j)=>label(i)-label(j)).map(img).join('');
+ $('memoryLab').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i+2===a));
+ const counts=names.map((_,c)=>ids.filter(i=>label(i)===c).length);
+ $('poolCaption').textContent='Lesson 5 · Seed 11 · '+(a===3?'10 per category':Math.min(...counts)+' to '+Math.max(...counts)+' per category')+' · Grouped by label';
+}
+function research(){
+ const ids=run(3)[4].buffer;
+ const examples=names.map((_,c)=>img(ids.find(i=>data.photos[i][0]===c)));
+ $('curriculum').innerHTML=seeds.map((_,i)=>'<div>'+examples.slice(i*2,i*2+2).join('')+names.slice(i*2,i*2+2).join(' & ')+'<small>Lesson '+(i+1)+'</small></div>').join('');
+ const grid=[0,1,2,3,0,2,1,3];
+ $('replayDiagram').innerHTML='<svg viewBox="0 0 480 310" role="img" aria-label="Cat and dog examples return alongside cars and trucks during practice"><g fill="none" stroke="#887fe2" stroke-width="2"><path d="M99 115 C99 192 153 135 153 207 M381 115 C381 192 326 135 326 207"/><path d="M143 195l10 12 10-12 M316 195l10 12 10-12"/></g>'+grid.map((c,i)=>'<image href="data:image/png;base64,'+data.photos[pool.find(k=>data.photos[k][0]===c)][1]+'" x="'+[24,102,305,383,85,163,241,319][i]+'" y="'+(i<4?42:217)+'" width="72" height="72"/>').join('')+'<g fill="white" text-anchor="middle" font-size="17"><text x="99" y="25">Earlier lesson</text><text x="380" y="25">New lesson</text><text x="240" y="179">Replay</text></g></svg>';
+ showPool(2);
+ $('pairChart').innerHTML=['Earlier eight categories','Newest pair'].map((heading,k)=>'<div><h3>'+heading+'</h3>'+[1,2,3].map(a=>{
+ const v=pct(mean(data.groups[arms[a]].map(g=>g[k])));
+ return '<div class="row"><span>'+titles[a]+'</span><b>'+v+'</b></div><div class="track"><i style="width:'+v+'"></i></div>'
+ }).join('')+'</div>').join('');
+ const links=[...document.querySelectorAll('.rail a')].slice(0,4);
+ function highlight(){
+ const active=links.filter(link=>$(link.hash.slice(1)).getBoundingClientRect().top<=innerHeight*.45).pop();
+ for(const link of links)if(link===active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')
+ }
+ addEventListener('scroll',highlight,{passive:true});highlight();
+}
+research();
+function route(){
+ const demo=location.hash==='#demo';
+ if(!demo&&document.body.classList.contains('demo'))$('story').blur();
+ document.body.classList.toggle('demo',demo);
+ $('keys').hidden=true;
+ $('present').textContent='Present';
+ if(demo)reset();else {step=0;draw();}
+ if(!demo&&location.hash==='#top')window.scrollTo({top:0,behavior:'instant'});
+ if(!demo&&location.hash&&location.hash!=='#top'&&document.getElementById(location.hash.slice(1))){
+  document.getElementById(location.hash.slice(1)).scrollIntoView();
+ }
+}
+addEventListener('hashchange',route);
+route();
+// The background has its own drawing surface and a clear area around the portrait.
+function starField(){
+ const sky=$('wave'),pen=sky.getContext('2d'),cat=$('portrait');
+ function paint(){
+  const box=sky.getBoundingClientRect(),w=box.width,h=box.height;
+  if(!w||!h)return;
+  const dpr=Math.min(devicePixelRatio,2);
+  sky.width=w*dpr;sky.height=h*dpr;
+  pen.scale(dpr,dpr);
+  const rect=cat.getBoundingClientRect(),unit=Math.min(rect.width,rect.height);
+  const cx=rect.left-box.left+rect.width/2,cy=rect.top-box.top+rect.height/2;
+  const space=w<760?30:40;
+  for(let y=14;y<h;y+=space){
+   for(let x=13;x<w;x+=space){
+    const gap=Math.hypot((x-cx)/unit,(y-cy)/unit);
+    const fade=Math.min(1,Math.max(0,(gap-.53)*6));
+    const crest=Math.exp(-(((y/h-.35-.24*Math.sin(x/w*6-1.2))*4)**2));
+    const size=1.6+crest*1.5;
+    pen.fillStyle='rgba(167,178,255,'+fade*(.09+.20*crest)+')';
+    pen.fillRect(x-size,y-.5,size*2,1);
+    pen.fillRect(x-.5,y-size,1,size*2);
+   }
+  }
+ }
+ new ResizeObserver(paint).observe(sky.parentElement);
+ new ResizeObserver(paint).observe(cat);
+ document.fonts.ready.then(paint);
+}
+starField();
+
+// Decorative point portrait. The actual CIFAR test image stays separate.
+function drawPortrait(){
+ const canvas=$('portrait'),ctx=canvas.getContext('2d');
+ const grains=[];
+ let side=1;
+ let seed=216;
+ function random(){seed=seed*16807%2147483647;return seed/2147483647}
+ function dot(x,y,light,r=1,z=128,lid=null){
+  const color=lid===null?Math.floor(light*12):13+Math.floor(light*5);
+  grains.push({x:side*x,y,z,r,color,lid,dx:0,dy:0,drift:random()*2-1});
+ }
+ // Curved rows follow the contours of the cheeks, brow and nose.
+ for(let y=-242;y<=210;y+=3.8){
+  for(let x=-236;x<=236;x+=3.8){
+   const a=Math.abs(x),v=y-29;
+   const ear= Math.min(y+241-(200-a)*.98,201-a+.075*(y+240),-y-4);
+   const face=1-(x/201)**2-(v/177)**2;
+   const distance=Math.max(face*88,ear);
+   if(distance<0)continue;
+   const z=Math.sqrt(Math.max(0,face)),nose=Math.exp(-((x/35)**2)-(y/95)**2);
+   const muzzle=Math.exp(-(((a-42)/53)**2+((y-98)/44)**2));
+   const brow=Math.exp(-(((a-81)/74)**2+((y+24)/30)**2));
+   const dy=y-13*z-14*nose+17*muzzle-11*brow;
+   const eye=((a-85)/50)**2+((dy-23+(a-85)*.22)/25)**2;
+   if(eye<1.35)continue;
+   const fur=.5+.5*Math.cos(a*.128+Math.sin(y*.032)*1.3);
+   const rim=Math.exp(-distance/10);
+   let light=.08+.7*rim+.52*brow+.57*muzzle+.37*nose;
+   if(ear>0&&face<0)light+=.36*Math.exp(-Math.abs(ear-16)/5);
+   if(y<0)light+=.32*fur*Math.exp(-(((y+103)/65)**2));
+   light=Math.min(.98,light*(.8+.3*random())+.13*z);
+   const scatter=(x>60&&y<80)?Math.pow(a/215,4)*56:0;
+   dot(x+random()*(scatter+1),dy+(random()-.5)*(scatter+1),light, .52+light*1.2,143*z+33*nose+30*muzzle+12*brow);
+  }
+ }
+ for(side of [-1,1]){
+  for(let i=0;i<2200;i++){
+   const x=random()*96-48,opening=22*(1-(x/48)**2),y=(random()*2-1)*opening;
+   if(Math.abs(x)<4+7*Math.sqrt(Math.max(0,1-(y/25)**2)))continue;
+   const b=random();
+   dot(85+x,23+y-x*.22,b,.55+.53*b,143-.34*x,y);
+  }
+  for(let i=0;i<240;i++){
+   const u=random();
+   dot(u*24,66+random()*15*(1-u),.9,1,181);
+  }
+  for(let j=0;j<4;j++)for(let i=0;i<65;i++){
+   const t=i/65;
+   dot(52+t*(223-j*8),89+8*j+t*(j*26-60)+t*t*21,.86-.56*t,1.15-.4*t,164-t*110);
+  }
+  for(let i=0;i<48;i++)dot(i,97+14*Math.sin(i/18),.55,.85);
+ }
+ // Reproject a shallow 3D surface. Eye grains collapse onto the eyelid curve.
+ const palette=Array.from({length:13},(_,k)=>
+  'rgba('+Math.round(135+k*10)+','+Math.round(129+k*10)+',255,'+Math.min(1,.22+k*.081)+')');
+ palette.push('#2bbcaa','#49d6c3','#6df4db','#96ffeb','#e1fff6');
+ const layers=palette.map((_,i)=>grains.filter(g=>g.color===i));
+ let visible=false,frame=0,last=0,yaw=0,pitch=0,brush=null,blink=-1000,nextBlink=0;
+ let pulse=null,settleUntil=0;
+ function render(now){
+  const movement=!reduce.matches;
+  const dt=Math.min(50,now-last);
+  last=now;
+  const ease=1-Math.exp(-dt/125);
+  yaw+=((brush?brush.x*.00094:0)-yaw)*ease;
+  pitch+=((brush?brush.y*.00065:0)-pitch)*ease;
+  const sy=Math.sin(yaw),cy=Math.cos(yaw),sx=Math.sin(pitch),cx=Math.cos(pitch);
+  if(now>=nextBlink){blink=now;nextBlink=now+3700+random()*2700}
+  const closure=movement?Math.max(0,1-Math.abs(now-blink-120)/120):0;
+  const spring=Math.exp(-dt/245);
+  const burst=pulse?Math.max(0,1-(now-pulse.time)/480):0;
+  if(!burst)pulse=null;
+  ctx.clearRect(-300,-300,600,600);
+  for(const [k,layer] of layers.entries()){
+   ctx.fillStyle=palette[k];
+   ctx.beginPath();
+   for(const g of layer){
+    const eye=g.lid!==null;
+    const y=g.y-(eye?g.lid*closure:0);
+    const z=g.z-80;
+    const depth=z*cy-g.x*sy;
+    const scale=1000/(1000+80-depth*cx+y*sx);
+    let u=(g.x*cy+z*sy)*scale,v=(y*cx+depth*sx)*scale;
+    if(eye)u+=yaw*20;
+    const target=pulse||brush;
+    g.dx*=spring;g.dy*=spring;
+    if(target&&movement){
+     const dx=u-target.x,dy=v-target.y;
+     const radius=pulse?115:72;
+     const force=Math.max(0,1-(dx*dx+dy*dy)/(radius*radius));
+     if(force>0){
+      const gain=(1-Math.exp(-dt/58))*force*force*(pulse?burst*1.8:1);
+      g.dx+=(dx*.78+g.drift*39-g.dx)*gain;
+      g.dy+=(dy*.68+g.drift*g.drift*65-9-g.dy)*gain;
+     }
+    }
+    u+=g.dx;v+=g.dy;
+    const r=g.r*scale;
+    ctx.moveTo(u+r,v);ctx.arc(u,v,r,0,Math.PI*2);
+   }
+   ctx.fill();
+  }
+ }
+ function tick(now){
+  if(reduce.matches||!visible||document.hidden)return;
+  const blinking=now>=nextBlink||last<blink+240;
+  if((blinking||now<=settleUntil)&&now-last>=30)render(now);
+  frame=requestAnimationFrame(tick)
+ }
+ function sync(){
+  cancelAnimationFrame(frame);
+  if(document.hidden||!visible||!canvas.clientWidth)return;
+  settleUntil=performance.now()+500;
+  const size=Math.round(Math.min(canvas.clientHeight,canvas.clientWidth)*Math.min(2,devicePixelRatio*1.5));
+  canvas.width=canvas.height=size;
+  ctx.setTransform(size/600,0,0,size/600,size/2,size/2);
+  if(reduce.matches){
+   yaw=pitch=0;brush=pulse=null;
+   for(const g of grains)g.dx=g.dy=0;
+  }
+  nextBlink=performance.now()+3200;
+  render(performance.now());
+  if(!reduce.matches)frame=requestAnimationFrame(tick);
+ }
+ function position(e){
+  const b=canvas.getBoundingClientRect(),scale=600/Math.min(b.width,b.height);
+  return {x:(e.clientX-b.left-b.width/2)*scale,y:(e.clientY-b.top-b.height/2)*scale};
+ }
+ canvas.addEventListener('pointermove',e=>{
+  if(!reduce.matches){brush=position(e);settleUntil=performance.now()+650}
+ });
+ canvas.addEventListener('pointerdown',e=>{
+  if(!reduce.matches){brush=position(e);settleUntil=performance.now()+650}
+ });
+ for(const event of ['pointerleave','pointercancel','pointerup'])
+  canvas.addEventListener(event,()=>{brush=null;settleUntil=performance.now()+1900});
+ canvas.addEventListener('click',e=>{
+  if(reduce.matches)return;
+  blink=performance.now();nextBlink=blink+4500;settleUntil=blink+2300;
+  pulse={...(e.detail?position(e):{x:80,y:-98}),time:blink};
+ });
+ canvas.addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();canvas.click()}
+ });
+ new ResizeObserver(sync).observe(canvas);
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas);
+ reduce.addEventListener('change',sync);
+ document.addEventListener('visibilitychange',sync);
+}
+drawPortrait();
+
+</script></html>
